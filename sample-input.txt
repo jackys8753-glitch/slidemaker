@@ -1,0 +1,15 @@
+Slide: 1
+Headline: Improve your interview confidence with faster, structured practice
+Sub-headline: AI-powered feedback for technical communication
+Body: Get immediate signal on structure, clarity, and impact.
+Practice with realistic prompts and improve how you explain trade-offs.
+CTA: Learn More
+Script: Welcome to Slide One. This platform helps you practice technical interviews with structured, high-signal feedback.
+
+Slide: 2
+Headline: Built for high-performance interview prep loops
+Sub-headline: Measure progress across every response
+Body: Track score cards for structure, clarity, and impact.
+Review specific feedback breakdowns and iterate quickly.
+CTA: Learn More
+Script: On this slide, we highlight scoring and feedback breakdowns that make every practice round measurable.

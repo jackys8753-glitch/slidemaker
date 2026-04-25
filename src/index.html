@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Slide Maker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="../node_modules/html-to-image/dist/html-to-image.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <section class="input-panel">
+        <h1>Slide Maker</h1>
+        <p class="muted">Paste structured content or load a text file with multiple slides.</p>
+        <textarea id="inputText" placeholder="Slide: 1&#10;Headline: ...&#10;Sub-headline: ...&#10;Body: ...&#10;CTA: ...&#10;Script: ..."></textarea>
+        <div class="row">
+          <button id="parseButton">Parse Slides</button>
+          <button id="loadFileButton" class="secondary">Load Text File</button>
+          <button id="logoButton" class="secondary">Choose Logo</button>
+          <button id="settingsButton" class="secondary">API Settings</button>
+        </div>
+        <div class="row">
+          <label class="label" for="voiceSelect">Voice</label>
+          <select id="voiceSelect"></select>
+          <button id="playScriptButton" class="secondary">Play Script</button>
+          <button id="stopScriptButton" class="secondary">Stop Audio</button>
+        </div>
+        <div id="statusMessage" class="status"></div>
+        <pre id="diagnostics" class="diagnostics"></pre>
+        <section class="style-editor">
+          <h2>Style Editor</h2>
+          <p class="muted">Customize fonts, colors, sizes, background, and spacing.</p>
+          <div class="style-grid">
+            <label>Headline Font
+              <select id="styleHeadlineFont">
+                <option value="Inter">Inter</option>
+                <option value="Sora">Sora</option>
+              </select>
+            </label>
+            <label>Headline Color
+              <input id="styleHeadlineColor" type="color" value="#E5E7EB" />
+            </label>
+            <label>Headline Size
+              <input id="styleHeadlineSize" type="range" min="64" max="180" value="128" />
+            </label>
+
+            <label>Sub-headline Font
+              <select id="styleSubFont">
+                <option value="Inter">Inter</option>
+                <option value="Sora">Sora</option>
+              </select>
+            </label>
+            <label>Sub-headline Color
+              <input id="styleSubColor" type="color" value="#B6C0D4" />
+            </label>
+            <label>Sub-headline Size
+              <input id="styleSubSize" type="range" min="28" max="120" value="56" />
+            </label>
+
+            <label>Body Font
+              <select id="styleBodyFont">
+                <option value="Inter">Inter</option>
+                <option value="Sora">Sora</option>
+              </select>
+            </label>
+            <label>Body Color
+              <input id="styleBodyColor" type="color" value="#B6C0D4" />
+            </label>
+            <label>Body Size
+              <input id="styleBodySize" type="range" min="24" max="88" value="48" />
+            </label>
+            <label>Body Line Spacing
+              <input id="styleBodyLineHeight" type="range" min="110" max="220" value="145" />
+            </label>
+            <label>Body Wrap Indent
+              <input id="styleBodyIndent" type="range" min="0" max="64" value="24" />
+            </label>
+            <label>Yes/No Icons
+              <select id="styleYesNoIcons">
+                <option value="on">On</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
+            <label>Logo Size
+              <input id="styleLogoSize" type="range" min="120" max="420" value="300" />
+            </label>
+            <label>CTA Size
+              <input id="styleCtaSize" type="range" min="14" max="64" value="24" />
+            </label>
+            <label>Yes Icon Color
+              <input id="styleYesIconColor" type="color" value="#22C55E" />
+            </label>
+            <label>No Icon Color
+              <input id="styleNoIconColor" type="color" value="#EF4444" />
+            </label>
+
+            <label>Tagline Size
+              <input id="styleHeaderSize" type="range" min="16" max="48" value="30" />
+            </label>
+            <label>Tagline Color
+              <input id="styleHeaderColor" type="color" value="#B6C0D4" />
+            </label>
+            <label>Card Spacing
+              <input id="styleSpacing" type="range" min="70" max="180" value="100" />
+            </label>
+
+            <label>Background Start
+              <input id="styleBgStart" type="color" value="#0B1220" />
+            </label>
+            <label>Background Mid
+              <input id="styleBgMid" type="color" value="#0F1B3D" />
+            </label>
+            <label>Background End
+              <input id="styleBgEnd" type="color" value="#1A2A5A" />
+            </label>
+          </div>
+          <div class="row">
+            <button id="resetStylesButton" class="secondary" type="button">Reset Styles</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="preview-panel">
+        <div class="navigator">
+          <button id="prevButton" class="secondary">Prev</button>
+          <span id="slideCounter">0 / 0</span>
+          <button id="nextButton" class="secondary">Next</button>
+          <button id="playSlidesButton" class="secondary">Play Slides</button>
+          <button id="stopSlidesButton" class="secondary">Stop Slideshow</button>
+          <button id="exportCurrentButton">Export Current PNG</button>
+          <button id="exportAllButton">Export All PNG</button>
+          <button id="exportCurrentMp4Button">Export Current MP4</button>
+          <button id="exportAllMp4Button">Export All MP4</button>
+        </div>
+
+        <div class="card-stage">
+          <div id="slideViewport" class="slide-viewport">
+            <article id="slideCard" class="slide-card">
+              <header class="card-header">
+                <img id="logoImage" class="logo" alt="Logo" />
+                <div class="tagline-row">
+                  <div class="label-pill">STRUCTURE</div>
+                  <div class="label-pill">CLARITY</div>
+                  <div class="label-pill">IMPACT</div>
+                </div>
+              </header>
+
+              <section class="card-hero">
+                <h2 id="headlineText"></h2>
+                <h3 id="subHeadlineText"></h3>
+              </section>
+
+              <section class="card-body">
+                <p id="bodyText"></p>
+              </section>
+
+              <footer class="card-footer">
+                <button id="ctaButton" class="cta">Learn More</button>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <dialog id="settingsDialog">
+      <form method="dialog" class="settings-form">
+        <h2>OpenAI API Key</h2>
+        <p class="muted">Stored locally on this machine for future sessions.</p>
+        <label for="apiKeyInput">API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="sk-..." />
+        <menu>
+          <button id="cancelSettings" value="cancel" class="secondary">Cancel</button>
+          <button id="saveSettings" value="default">Save</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <audio id="audioPlayer" controls hidden></audio>
+    <section class="debug-panel">
+      <div class="debug-header">
+        <strong>Debug Console</strong>
+        <button id="clearDebugButton" class="secondary" type="button">Clear</button>
+      </div>
+      <pre id="debugConsole" class="debug-console"></pre>
+    </section>
+
+    <script>
+      (function bootstrapDebug() {
+        const debugEl = document.getElementById("debugConsole");
+        const clearBtn = document.getElementById("clearDebugButton");
+
+        function writeDebug(message) {
+          const timestamp = new Date().toISOString();
+          const line = `[${timestamp}] ${message}`;
+          if (debugEl) {
+            debugEl.textContent += `${line}\n`;
+            debugEl.scrollTop = debugEl.scrollHeight;
+          }
+          console.log(line);
+        }
+
+        window.__debugLog = writeDebug;
+        if (clearBtn) {
+          clearBtn.addEventListener("click", function () {
+            debugEl.textContent = "";
+            writeDebug("Debug console cleared.");
+          });
+        }
+
+        window.addEventListener("error", function (event) {
+          writeDebug(`window.error: ${event.message}`);
+        });
+
+        window.addEventListener("unhandledrejection", function (event) {
+          const reason = event.reason && event.reason.message ? event.reason.message : String(event.reason);
+          writeDebug(`unhandledrejection: ${reason}`);
+        });
+
+        writeDebug("Bootstrap debug logger ready.");
+      })();
+    </script>
+    <script>
+      window.__scriptLoaded = function (name) {
+        if (window.__debugLog) window.__debugLog(`${name} loaded`);
+      };
+      window.__scriptFailed = function (name) {
+        if (window.__debugLog) window.__debugLog(`${name} failed to load`);
+      };
+    </script>
+    <script src="./parser.js" onload="__scriptLoaded('parser.js')" onerror="__scriptFailed('parser.js')"></script>
+    <script src="./export.js" onload="__scriptLoaded('export.js')" onerror="__scriptFailed('export.js')"></script>
+    <script src="./app.js" onload="__scriptLoaded('app.js')" onerror="__scriptFailed('app.js')"></script>
+  </body>
+</html>
